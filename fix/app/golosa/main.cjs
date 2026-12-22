@@ -2,7 +2,7 @@
 const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const path = require('path'), fs = require('fs'), os = require('os'), crypto = require('crypto');
 const { spawn, execFile } = require('child_process');
-const { download } = require('./download.cjs'), { unpack } = require('./pack.cjs');
+const { download, move } = require('./download.cjs'), { unpack } = require('./pack.cjs');
 
 const WIN = process.platform === 'win32', PORT = 47900, VERSION = '1';
 // Движок не открывает файлы по пути с кириллицей, поэтому на Windows при таком имени пользователя берём ProgramData.
@@ -49,10 +49,10 @@ let basePart = 0, waitBase = false;
 // Голос появляется в папке моделей только целиком. Удалённый пользователем голос больше не качается.
 let syncing = false;
 const has = id => (cfg.seeded || []).includes(id);
-function place(v, dir) {
+async function place(v, dir) {
   if (has(v.id)) return fs.rmSync(dir, { recursive: true, force: true });
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ name: v.name, semitones: v.semitones, base: v.base, index_rate: v.index_rate }));
-  fs.rmSync(path.join(MODELS, v.id), { recursive: true, force: true }); fs.renameSync(dir, path.join(MODELS, v.id)); (cfg.seeded ||= []).push(v.id); saveCfg();
+  fs.rmSync(path.join(MODELS, v.id), { recursive: true, force: true }); await move(dir, path.join(MODELS, v.id)); (cfg.seeded ||= []).push(v.id); saveCfg();
 }
 // Архив с голосами, скачанный отдельно. Идущая докачка сама пропустит то, что уже взято отсюда.
 let packing = false;
@@ -86,7 +86,7 @@ async function syncVoices() {
         fs.mkdirSync(tmp, { recursive: true });
         const parts = await Promise.allSettled([['pth', 'model.pth'], ['index', 'model.index']].map(([k, f]) => download({ urls: [`${PACK.from}${v.id}.${k}`], size: v[k].size, hash: v[k].sha, file: path.join(tmp, f), onBytes, unwanted: () => has(v.id) })));
         const fail = parts.find(p => p.status === 'rejected'); if (fail) throw fail.reason;
-        place(v, tmp); n++; say();
+        await place(v, tmp); n++; say();
       } catch (e) { if (has(v.id)) { fs.rmSync(tmp, { recursive: true, force: true }); n++; } else bad ||= e; }
     } }));
     if (bad) throw bad;

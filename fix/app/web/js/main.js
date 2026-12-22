@@ -5,7 +5,7 @@ import { Sound, Speech } from './audio.js';
 import { TwitchChat, isBot } from './logic/twitch.js';
 import { ITEMS } from './hands.js';
 
-const DEFAULTS = { channel: '', voiceVol: 110, sfxVol: 70, musicVol: 60, sens: 100, scopeSens: 100, invert: false, tts: true, maxLen: 180, banned: '', ignore: '', cmdPause: 5, farVoice: true, everyone: false, skins: true, loot: true, maxKids: 24, huntTime: 90, gagTime: 60, quality: 'high', fps60: /Mac/.test(navigator.platform), rvcHost: '', rvcCode: '', streamer: '' };
+const DEFAULTS = { channel: '', voiceVol: 110, sfxVol: 70, musicVol: 60, sens: 100, scopeSens: 100, invert: false, tts: true, maxLen: 180, banned: '', ignore: '', cmdPause: 5, farVoice: true, everyone: false, skins: true, loot: true, maxKids: 24, huntTime: 90, freeze: 5, gagTime: 60, quality: 'high', fps60: /Mac/.test(navigator.platform), rvcHost: '', rvcCode: '', streamer: '' };
 const store = {
   defaults: DEFAULTS,
   data: { settings: { ...DEFAULTS }, channels: {} }, tests: {},
