@@ -1,0 +1,13 @@
+name: windows-check
+on: { push: { branches: [windows-check] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: node check.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: out }
